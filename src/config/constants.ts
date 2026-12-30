@@ -15,6 +15,10 @@ export const MAX_RECONNECT_ATTEMPTS = 3;
 // Initial delay before attempting to reconnect, in milliseconds
 export const RECONNECT_INITIAL_DELAY = 5000;
 
+// How long after the last command a session still counts as in use (15 min).
+// Past it a dropped link is left closed; the next command reopens it.
+export const ACTIVE_SESSION_WINDOW = 900000;
+
 // Time to wait for response buffer to accumulate, in milliseconds
 export const RESPONSE_BUFFER_WAIT = 500;
 
@@ -54,5 +58,22 @@ export const TELNET = {
   }
 };
 
+// Largest text a tool returns. The client drops the whole server when one
+// stdio message passes 16MB, so every reply stays far below that.
+export const MAX_TOOL_TEXT = 1024 * 1024;
+
+// Default size of a get_session_logs reply: the newest entries, enough to
+// see what just happened without reading every session ever recorded.
+export const DEFAULT_SESSION_LOG_BYTES = 64 * 1024;
+
 // Default CLI port
 export const DEFAULT_CLI_PORT = 9000;
+
+// Told to the caller the first time it speaks over a link that replaced the one
+// its previous command used. The transport reports "connected" either way, so
+// without this the caller cannot tell a live session from a fresh one sitting at
+// a login prompt.
+export const RECONNECT_NOTICE =
+  "[The link was re-established since your previous command: this is a new " +
+  "session at the far end, so anything you had set up on the old one -- a " +
+  "login, a mode, a working context -- is gone.]";
